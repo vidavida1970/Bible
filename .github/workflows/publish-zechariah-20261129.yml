@@ -32,5 +32,6 @@ jobs:
           git add '2026-11-29/zechariah-9-9-10/bg.jpg' '2026-11-29/zechariah-9-9-10/assets/'
           if ! git diff --cached --quiet; then
             git commit -m 'Publish Zechariah 9 background and Kakao preview assets'
+            git pull --rebase origin main
             git push
           fi
