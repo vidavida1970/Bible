@@ -32,5 +32,6 @@ jobs:
           git add 2026-11-30/bg.jpg 2026-11-30/assets/
           if ! git diff --cached --quiet; then
             git commit -m 'Publish John 3:16-17 background and Kakao thumbnails'
-            git push
+            git pull --rebase origin main
+            git push origin main
           fi
