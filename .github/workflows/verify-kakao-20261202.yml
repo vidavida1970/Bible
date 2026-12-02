@@ -1,4 +1,5 @@
 name: Verify 2026-12-02 Kakao OG thumbnail
+# Recheck after completed image asset publication
 on:
   push:
     paths:
