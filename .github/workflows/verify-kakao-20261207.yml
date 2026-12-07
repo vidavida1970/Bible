@@ -1,5 +1,6 @@
 name: Verify 2026-12-07 Kakao OG thumbnail
 # Recheck after completed image asset publication
+# Explicit retry after background and thumbnail binaries reached main
 on:
   push:
     paths:
