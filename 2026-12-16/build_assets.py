@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
-"""Create 2026-12-16 3 John 1:2 assets with Korean typography."""
+"""Create 2026-12-16 Romans 10:9-10 assets with Korean typography."""
 from pathlib import Path
+from shutil import copyfile
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / 'assets'
 ASSETS.mkdir(parents=True, exist_ok=True)
+# Preserve previously published 3 John 1:2 original visuals, only once.
+for oldname, preserved_name in (
+    ('thumbnail-kakao-20261216.jpg','thumbnail-kakao-20261216-3john.jpg'),
+    ('background.jpg','background-3john.jpg'),
+):
+    oldfile=ASSETS / oldname
+    archive=ASSETS / preserved_name
+    if not archive.exists():
+        if not oldfile.exists():
+            raise FileNotFoundError(str(oldfile))
+        copyfile(oldfile,archive)
 SOURCE = ROOT.parent / '2026-12-15' / 'bg.jpg'
 if not SOURCE.exists(): raise FileNotFoundError(str(SOURCE))
 photo = Image.open(SOURCE).convert('RGB')
@@ -14,8 +26,8 @@ def cover(im, w, h):
     a = im.resize((nw, nh), Image.Resampling.LANCZOS)
     return a.crop(((nw-w)//2, (nh-h)//2, (nw+w)//2, (nh+h)//2))
 bg = cover(photo, 1920, 1080)
-bg = ImageEnhance.Color(bg).enhance(1.11)
-bg = ImageEnhance.Contrast(bg).enhance(1.07)
+bg = ImageEnhance.Color(bg).enhance(1.05)
+bg = ImageEnhance.Contrast(bg).enhance(1.10)
 warm = Image.new('RGBA', bg.size, (255,187,86,0))
 glow=ImageDraw.Draw(warm)
 for i in range(28,0,-1):
@@ -33,10 +45,10 @@ def fit(d,line,size,width):
     while size>28 and d.textbbox((0,0),line,font=font(size))[2]>width: size-=1
     return font(size)
 lines=[
-    ('사랑하는 자여',False),
-    ('네 영혼이 잘됨 같이',True),
-    ('네가 범사에 잘되고 강건하기를',True),
-    ('내가 간구하노라',False),
+    ('예수는 주님이라고 입으로 고백하고,',False),
+    ('마음으로 믿으면 구원을 얻을 것입니다.',True),
+    ('마음으로 믿어서 의에 이르고,',False),
+    ('입으로 고백해서 구원에 이르게 됩니다.',True),
 ]
 for variant in (1,2):
     im=cover(bg,1200,630).filter(ImageFilter.GaussianBlur(3.8 if variant==1 else 5.8))
@@ -52,7 +64,7 @@ for variant in (1,2):
         ft=fit(d,line,54 if emphasized else 47,1035)
         d.text((603,y+4),line,font=ft,anchor='mm',fill=(0,0,0,237),stroke_width=4,stroke_fill=(0,0,0,224))
         d.text((600,y),line,font=ft,anchor='mm',fill=(255,232,163) if emphasized else (255,255,255))
-    ref='— 요한삼서 1:2 —'
+    ref='— 로마서 10:9–10 —'
     ref_font=font(26,False)
     ref_width=d.textbbox((0,0),ref,font=ref_font)[2]
     d.rounded_rectangle((600-ref_width//2-23,547,600+ref_width//2+23,606),radius=19,fill=(7,20,40,245))
@@ -61,6 +73,7 @@ for variant in (1,2):
     out.save(ASSETS / ('thumbnail-v%d.jpg'%variant),'JPEG',quality=91,optimize=True,subsampling=0)
     out.save(ASSETS / ('thumbnail-v%d.png'%variant),'PNG',optimize=True)
 (ASSETS/'thumbnail-kakao-20261216.jpg').write_bytes((ASSETS/'thumbnail-v2.jpg').read_bytes())
+(ASSETS/'thumbnail-kakao-20261216-romans.jpg').write_bytes((ASSETS/'thumbnail-v2.jpg').read_bytes())
 for p in [ROOT/'bg.jpg', *sorted(ASSETS.iterdir())]:
     assert p.is_file() and p.stat().st_size>10000,p
     print('OK',p.name,p.stat().st_size)
